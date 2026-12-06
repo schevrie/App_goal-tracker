@@ -162,14 +162,47 @@ ul.checks label { display: flex; gap: 10px; align-items: center; padding: 6px 0;
 select.area { font-size: 0.85rem; padding: 6px 8px; min-height: 36px; }
 select.area.none { color: var(--muted); }
 
-.dream { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding: 8px 0; }
-.dream:first-of-type { border-top: 0; padding-top: 0; }
+.area-family { --area: #c2410c; --area-soft: #fdebdc; }
+.area-financial { --area: #1d4ed8; --area-soft: #e1e9fb; }
+.area-mental { --area: #7c3aed; --area-soft: #eee6fc; }
+.area-physical { --area: #15803d; --area-soft: #dff3e6; }
+.area-social { --area: #be185d; --area-soft: #fbe3ee; }
+.area-spiritual { --area: #0e7490; --area-soft: #dcf1f5; }
+.area-none { --area: var(--muted); --area-soft: var(--bg); }
+@media (prefers-color-scheme: dark) {
+  .area-family { --area: #fb9a5b; --area-soft: #3d2516; }
+  .area-financial { --area: #8bb0f8; --area-soft: #1c2a47; }
+  .area-mental { --area: #bd9cf7; --area-soft: #2c2142; }
+  .area-physical { --area: #6fd197; --area-soft: #183626; }
+  .area-social { --area: #f38bb8; --area-soft: #401f2f; }
+  .area-spiritual { --area: #6ccfe0; --area-soft: #15343a; }
+}
+
+.newdream { display: grid; gap: 10px; }
+.chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.chip { background: var(--bg); color: var(--text); border: 1px solid var(--line); font-size: 0.85rem; padding: 6px 4px; min-height: 40px; }
+.chip.on { background: var(--area-soft); color: var(--area); border-color: var(--area); font-weight: 600; }
+
+.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tile { display: grid; justify-items: center; gap: 1px; padding: 8px 4px; border-radius: 10px; background: var(--area-soft); text-align: center; }
+.tile.empty { opacity: 0.55; }
+.tile .i { font-size: 1.2rem; line-height: 1.2; }
+.tile .n { font-size: 0.8rem; font-weight: 600; color: var(--area); }
+.tile .c { font-size: 0.7rem; color: var(--muted); white-space: nowrap; }
+.tile .c b { color: var(--text); }
+
+ul.dreams { list-style: none; margin: 0; padding: 0; }
+.dream { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; border-top: 1px solid var(--line); padding: 8px 0; }
+.dream:first-child { border-top: 0; padding-top: 0; }
+.dream.editing { align-items: start; }
+.dream.editing .edit { grid-column: 2 / 4; display: grid; gap: 8px; }
+.dicon { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--area-soft); box-shadow: inset 0 0 0 1px var(--area); font-size: 1rem; }
+.dream .body { display: grid; gap: 2px; text-align: left; background: none; color: var(--text); padding: 2px 0; min-height: 0; }
+.dream .body .t { overflow-wrap: anywhere; }
+.dream .body .d { font-size: 0.7rem; color: var(--muted); }
+.dream .achieve { width: 40px; padding: 0; font-size: 1.1rem; color: var(--good); background: var(--good-soft); }
+.dream.achieved .t { color: var(--muted); }
 .dream textarea.title { resize: none; overflow: hidden; }
-.dream.achieved .title { text-decoration: line-through; color: var(--muted); }
-.dream select.area { grid-column: 2 / 4; }
-.dream .added { grid-column: 2 / 4; font-size: 0.7rem; color: var(--muted); margin-top: -4px; }
-form.add { display: flex; gap: 8px; margin-top: 8px; }
-form.add button { flex: none; }
 .card > header .count { font-size: 0.8rem; color: var(--muted); }
 
 .notice {
