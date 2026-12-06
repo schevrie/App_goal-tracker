@@ -11,7 +11,7 @@ export function AreaSelect(props: { value: LifeArea | null | undefined; onChange
     >
       <option value="">No area</option>
       {LIFE_AREAS.map((a) => (
-        <option key={a.id} value={a.id}>{a.label}</option>
+        <option key={a.id} value={a.id}>{a.icon} {a.label}</option>
       ))}
     </select>
   )
@@ -35,6 +35,26 @@ export function Segmented<T extends string>(props: {
           onClick={() => props.onChange(props.allowClear && props.value === o.value ? null : o.value)}
         >
           {o.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** One tappable chip per area of life. */
+export function AreaChips(props: { value: LifeArea | null; onChange: (v: LifeArea) => void }) {
+  return (
+    <div className="chips" role="radiogroup" aria-label="Area of life">
+      {LIFE_AREAS.map((a) => (
+        <button
+          key={a.id}
+          type="button"
+          role="radio"
+          aria-checked={props.value === a.id}
+          className={`chip area-${a.id} ${props.value === a.id ? 'on' : ''}`}
+          onClick={() => props.onChange(a.id)}
+        >
+          <span aria-hidden>{a.icon}</span> {a.short}
         </button>
       ))}
     </div>

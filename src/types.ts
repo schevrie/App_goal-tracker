@@ -4,15 +4,17 @@ export type Rating = 'decisive' | 'mixed' | 'indecisive'
 
 /** The six areas of life from Paul J. Meyer's Plan of Action. */
 export const LIFE_AREAS = [
-  { id: 'family', label: 'Family & Home' },
-  { id: 'financial', label: 'Financial & Career' },
-  { id: 'mental', label: 'Mental & Educational' },
-  { id: 'physical', label: 'Physical & Health' },
-  { id: 'social', label: 'Social & Cultural' },
-  { id: 'spiritual', label: 'Spiritual & Ethical' },
+  { id: 'family', label: 'Family & Home', short: 'Family', icon: '🏡' },
+  { id: 'financial', label: 'Financial & Career', short: 'Career', icon: '💼' },
+  { id: 'mental', label: 'Mental & Educational', short: 'Mind', icon: '📚' },
+  { id: 'physical', label: 'Physical & Health', short: 'Health', icon: '💪' },
+  { id: 'social', label: 'Social & Cultural', short: 'Social', icon: '🎭' },
+  { id: 'spiritual', label: 'Spiritual & Ethical', short: 'Spirit', icon: '🕊️' },
 ] as const
 
 export type LifeArea = (typeof LIFE_AREAS)[number]['id']
+
+export const areaIcon = (a: LifeArea | null | undefined) => LIFE_AREAS.find((x) => x.id === a)?.icon ?? '•'
 
 export const areaLabel = (a: LifeArea | null | undefined) => LIFE_AREAS.find((x) => x.id === a)?.label ?? 'No area'
 
@@ -79,6 +81,8 @@ export interface Dream {
   achieved: boolean
   /** Date the dream was written down, YYYY-MM-DD. */
   added?: string
+  /** Date it was marked achieved, YYYY-MM-DD. */
+  achievedOn?: string
 }
 
 export interface Settings {
@@ -115,10 +119,39 @@ export const mergeDreams = (current: Dream[], incoming: Dream[]): Dream[] => {
     if (!key || seen.has(key)) continue
     seen.add(key)
     const area = LIFE_AREAS.some((a) => a.id === d.area) ? d.area : null
-    added.push({ id: uid(), title: d.title.trim(), area, achieved: !!d.achieved, ...(d.added ? { added: d.added } : {}) })
+    added.push({
+      id: uid(),
+      title: d.title.trim(),
+      area,
+      achieved: !!d.achieved,
+      ...(d.added ? { added: d.added } : {}),
+      ...(d.achievedOn ? { achievedOn: d.achievedOn } : {}),
+    })
   }
   return [...current, ...added]
 }
+
+const areaOrder = (a: LifeArea | null) => {
+  const i = LIFE_AREAS.findIndex((x) => x.id === a)
+  return i < 0 ? LIFE_AREAS.length : i
+}
+
+/** Dreams still to achieve, by area in Plan of Action order, then oldest first. */
+export const activeDreams = (ds: Dream[]) =>
+  ds
+    .filter((d) => !d.achieved)
+    .sort((a, b) => areaOrder(a.area) - areaOrder(b.area) || (a.added ?? '').localeCompare(b.added ?? ''))
+
+/** Achieved dreams, most recently achieved first. */
+export const achievedDreams = (ds: Dream[]) =>
+  ds.filter((d) => d.achieved).sort((a, b) => (b.achievedOn ?? '').localeCompare(a.achievedOn ?? ''))
+
+/** Pending and achieved counts per area. */
+export const dreamSummary = (ds: Dream[]) =>
+  LIFE_AREAS.map((a) => {
+    const mine = ds.filter((d) => d.area === a.id)
+    return { ...a, pending: mine.filter((d) => !d.achieved).length, achieved: mine.filter((d) => d.achieved).length }
+  })
 
 /** Fill fields added after the data was saved (stored data and backup files). */
 export const fromStored = (raw: Partial<Data>): Data => {

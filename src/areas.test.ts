@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { carry } from './model'
-import { areaLabel, fromStored, LIFE_AREAS, mergeDreams, type Data } from './types'
+import { achievedDreams, activeDreams, areaLabel, dreamSummary, fromStored, LIFE_AREAS, mergeDreams, type Data, type Dream } from './types'
 
 describe('life areas', () => {
   it('has the six Plan of Action areas', () => {
@@ -53,5 +53,29 @@ describe('adding dreams from a file', () => {
     expect(merged[2].area).toBeNull()
     // Importing the same file twice adds nothing.
     expect(mergeDreams(merged, merged)).toHaveLength(3)
+  })
+})
+
+describe('dream list views', () => {
+  const ds: Dream[] = [
+    { id: '1', title: 'Bike 100 km', area: 'physical', achieved: false, added: '2026-11-15' },
+    { id: '2', title: 'New job', area: 'financial', achieved: false, added: '2026-11-20' },
+    { id: '3', title: 'Old job', area: 'financial', achieved: false, added: '2026-11-10' },
+    { id: '4', title: 'Read a book', area: 'social', achieved: true, added: '2026-11-15', achievedOn: '2026-12-01' },
+    { id: '5', title: 'Ski trip', area: 'physical', achieved: true, achievedOn: '2026-12-05' },
+    { id: '6', title: 'Untagged', area: null, achieved: false },
+  ]
+
+  it('lists active dreams by area, then oldest first, untagged last', () => {
+    expect(activeDreams(ds).map((d) => d.id)).toEqual(['3', '2', '1', '6'])
+  })
+
+  it('lists achieved dreams newest first', () => {
+    expect(achievedDreams(ds).map((d) => d.id)).toEqual(['5', '4'])
+  })
+
+  it('counts pending and achieved per area', () => {
+    const s = Object.fromEntries(dreamSummary(ds).map((a) => [a.id, [a.pending, a.achieved]]))
+    expect(s).toEqual({ family: [0, 0], financial: [2, 0], mental: [0, 0], physical: [1, 1], social: [0, 1], spiritual: [0, 0] })
   })
 })
